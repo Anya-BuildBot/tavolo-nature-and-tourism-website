@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const homePopup = document.querySelector('#home-popup');
-  if (homePopup && document.body.classList.contains('home')) {
+  if (homePopup && !['book-now', 'contact'].includes(document.body.getAttribute('data-page'))) {
     const closePopup = () => {
       homePopup.setAttribute('hidden', '');
     };
