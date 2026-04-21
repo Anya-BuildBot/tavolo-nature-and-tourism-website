@@ -4,123 +4,155 @@ document.addEventListener('DOMContentLoaded', function () {
   const dropdownItems = document.querySelectorAll('.has-dropdown');
   const isDesktop = () => window.innerWidth >= 768;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dropdownIdCounter = 0;
 
   const closeAllDropdowns = () => {
     dropdownItems.forEach((dd) => {
       dd.classList.remove('open');
-      const anchor = dd.querySelector(':scope > a');
-      if (anchor) {
-        anchor.setAttribute('aria-expanded', 'false');
+      const trigger = dd.querySelector(':scope > .dropdown-toggle');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
       }
     });
   };
 
+  const closeNav = () => {
+    if (!nav || !toggle) {
+      return;
+    }
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('nav-open');
+    closeAllDropdowns();
+  };
+
+  const setNavOpen = (shouldOpen) => {
+    if (!nav || !toggle) {
+      return;
+    }
+    nav.classList.toggle('open', shouldOpen);
+    toggle.setAttribute('aria-expanded', String(shouldOpen));
+    document.body.classList.toggle('nav-open', shouldOpen);
+    if (!shouldOpen) {
+      closeAllDropdowns();
+    }
+  };
+
   if (toggle && nav) {
     toggle.setAttribute('aria-expanded', 'false');
+    if (!nav.id) {
+      nav.id = 'site-navigation';
+    }
+    toggle.setAttribute('aria-controls', nav.id);
 
     toggle.addEventListener('click', () => {
-      nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(nav.classList.contains('open')));
-      if (!nav.classList.contains('open')) {
-        closeAllDropdowns();
-      }
+      setNavOpen(!nav.classList.contains('open'));
     });
   }
 
-  const dropdownLinks = document.querySelectorAll('.has-dropdown > a');
+  dropdownItems.forEach((parent) => {
+    const link = parent.querySelector(':scope > a');
+    const menu = parent.querySelector(':scope > .dropdown');
+    if (!link || !menu) {
+      return;
+    }
 
-  dropdownLinks.forEach((link) => {
-    link.setAttribute('aria-expanded', 'false');
-    const parent = link.parentElement;
+    if (!menu.id) {
+      dropdownIdCounter += 1;
+      menu.id = `nav-submenu-${dropdownIdCounter}`;
+    }
 
-    link.addEventListener('click', function (e) {
-      const href = (this.getAttribute('href') || '').trim();
-      const isTriggerOnly = href === '#' || href === '';
-      const isOpen = parent.classList.contains('open');
+    let trigger = parent.querySelector(':scope > .dropdown-toggle');
+    if (!trigger) {
+      trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'dropdown-toggle';
+      trigger.setAttribute('aria-label', `Toggle ${link.textContent.trim()} submenu`);
+      trigger.innerHTML = '<span aria-hidden="true"></span>';
+      link.insertAdjacentElement('afterend', trigger);
+    }
 
-      if (isTriggerOnly || (!isDesktop() && !isOpen)) {
-        e.preventDefault();
-      }
-      e.stopPropagation();
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', menu.id);
 
-      closeAllDropdowns();
-
-      if (!isOpen) {
-        parent.classList.add('open');
-        this.setAttribute('aria-expanded', 'true');
-      }
-    });
-
-    parent.addEventListener('mouseenter', () => {
-      if (!isDesktop()) {
+    const setOpen = (shouldOpen) => {
+      if (!shouldOpen) {
+        parent.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
         return;
       }
       closeAllDropdowns();
       parent.classList.add('open');
-      link.setAttribute('aria-expanded', 'true');
-    });
+      trigger.setAttribute('aria-expanded', 'true');
+    };
 
-    parent.addEventListener('mouseleave', () => {
-      if (!isDesktop()) {
-        return;
-      }
-      parent.classList.remove('open');
-      link.setAttribute('aria-expanded', 'false');
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(!parent.classList.contains('open'));
     });
 
     parent.addEventListener('focusin', () => {
-      closeAllDropdowns();
-      parent.classList.add('open');
-      link.setAttribute('aria-expanded', 'true');
-    });
-
-    parent.addEventListener('focusout', (e) => {
-      const nextFocused = e.relatedTarget;
-      if (nextFocused && parent.contains(nextFocused)) {
-        return;
+      if (isDesktop()) {
+        setOpen(true);
       }
-      parent.classList.remove('open');
-      link.setAttribute('aria-expanded', 'false');
     });
 
-    link.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
+    parent.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && parent.classList.contains('open')) {
         e.preventDefault();
-        e.stopPropagation();
-        this.click();
+        setOpen(false);
+        trigger.focus();
       }
     });
   });
 
   document.addEventListener('click', function (e) {
-    const clickedInsideDropdown = e.target.closest('.has-dropdown');
+    const clickedInsideNav = e.target.closest('.main-nav');
     const clickedNavToggle = e.target.closest('.nav-toggle');
 
-    if (!clickedInsideDropdown && !clickedNavToggle) {
+    if (!clickedInsideNav && !clickedNavToggle) {
+      closeAllDropdowns();
+    }
+  });
+
+  document.addEventListener('focusin', (e) => {
+    if (!e.target.closest('.main-nav')) {
       closeAllDropdowns();
     }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      closeAllDropdowns();
       if (nav && nav.classList.contains('open') && toggle) {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+        closeNav();
+        toggle.focus();
+        return;
       }
+      closeAllDropdowns();
     }
   });
+
+  if (nav) {
+    nav.addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link || isDesktop()) {
+        return;
+      }
+
+      if (link.closest('.dropdown') || !link.parentElement.classList.contains('has-dropdown')) {
+        closeNav();
+      }
+    });
+  }
 
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const desktop = window.innerWidth >= 768;
-      if (desktop && nav) {
-        nav.classList.remove('open');
-        if (toggle) {
-          toggle.setAttribute('aria-expanded', 'false');
-        }
+      if (desktop) {
+        setNavOpen(false);
       }
       closeAllDropdowns();
     }, 200);
