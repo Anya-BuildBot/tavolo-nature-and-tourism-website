@@ -394,15 +394,38 @@ document.addEventListener('DOMContentLoaded', function () {
     window.setTimeout(openPopup, 500);
   }
 
-  const instagramLoadMoreButton = document.querySelector('[data-instagram-load-more]');
-  const instagramExtraPosts = Array.from(document.querySelectorAll('.instagram-post-extra'));
+  const instagramFallback = document.querySelector('[data-instagram-fallback]');
+  const instagramWidget = document.querySelector('.instagram-widget [class^="elfsight-app-"]');
 
-  if (instagramLoadMoreButton && instagramExtraPosts.length) {
-    instagramLoadMoreButton.addEventListener('click', () => {
-      instagramExtraPosts.forEach((post) => {
-        post.hidden = false;
-      });
-      instagramLoadMoreButton.hidden = true;
-    });
+  if (instagramFallback) {
+    const instagramLoadMoreButton = instagramFallback.querySelector('[data-instagram-load-more]');
+    const instagramExtraPosts = Array.from(instagramFallback.querySelectorAll('.instagram-post-extra'));
+
+    if (instagramLoadMoreButton) {
+      const revealNextBatch = () => {
+        const hiddenPosts = instagramExtraPosts.filter((post) => post.hidden);
+        hiddenPosts.slice(0, 4).forEach((post) => {
+          post.hidden = false;
+        });
+        instagramLoadMoreButton.hidden = instagramExtraPosts.every((post) => !post.hidden);
+      };
+
+      instagramLoadMoreButton.addEventListener('click', revealNextBatch);
+      instagramLoadMoreButton.hidden = instagramExtraPosts.every((post) => !post.hidden);
+    }
+  }
+
+  if (instagramWidget && instagramFallback) {
+    const hasConfiguredWidgetId = !instagramWidget.classList.contains('elfsight-app-ELFSIGHT_APP_ID');
+    const widgetHasRendered = () => instagramWidget.childElementCount > 0;
+
+    const syncInstagramFallback = () => {
+      instagramFallback.hidden = hasConfiguredWidgetId && widgetHasRendered();
+    };
+
+    syncInstagramFallback();
+
+    window.setTimeout(syncInstagramFallback, 1200);
+    window.setTimeout(syncInstagramFallback, 3500);
   }
 });

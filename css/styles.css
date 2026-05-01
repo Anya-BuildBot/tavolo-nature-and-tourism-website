@@ -1237,6 +1237,7 @@ main > * {
 }
 
 .instagram-showcase {
+  --instagram-icon-size: 72px;
   padding-top: clamp(52px, 8vw, 88px);
   padding-bottom: clamp(56px, 8vw, 96px);
   text-align: center;
@@ -1247,8 +1248,8 @@ main > * {
   margin-bottom: var(--space-4);
 }
 .instagram-showcase-icon {
-  width: 72px;
-  height: 72px;
+  width: var(--instagram-icon-size);
+  height: var(--instagram-icon-size);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -1270,6 +1271,25 @@ main > * {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3);
+}
+.instagram-widget {
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  margin-top: var(--space-4);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(26, 66, 54, 0.12);
+  box-shadow: var(--shadow-sm);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.instagram-widget [class^="elfsight-app-"] {
+  min-height: 360px;
+}
+.instagram-fallback-note {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-700);
+  font-size: 0.98rem;
 }
 .instagram-post {
   margin: 0;
