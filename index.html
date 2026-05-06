@@ -6,6 +6,11 @@
   <title>Home | Tavolo Nature and Tourism</title>
   <link rel="icon" type="image/png" href="assets/tavolo-nature-tourism-logo.png">
   <link rel="stylesheet" href="css/styles.css">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="">
 </head>
 <body class="home" data-page="home">
   <!-- Top Bar -->
@@ -17,7 +22,7 @@
       </div>
       <div class="social-links">
         <a href="https://www.facebook.com/profile.php?id=61588551795279" aria-label="Facebook" target="_blank" rel="noopener noreferrer">f</a>
-        <a class="has-icon" href="https://instagram.com/tavolotourism" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+        <a class="has-icon" href="https://instagram.com/tavolonatureandtourism" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="3" y="3" width="18" height="18" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>
             <circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -42,21 +47,21 @@
       <nav class="main-nav" aria-label="Main navigation">
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li class="has-dropdown"><a href="our-story.html">Discover Tavolo</a>
+          <li class="has-dropdown"><a href="#">Discover Tavolo</a>
             <ul class="dropdown">
               <li><a href="our-story.html">The Last Frontier</a></li>
               <li><a href="lote-culture.html">The Lote Culture</a></li>
               <li><a href="rainforest.html">The Rainforest & Wildlife</a></li>
             </ul>
           </li>
-          <li class="has-dropdown"><a href="trekking.html">Experiences</a>
+          <li class="has-dropdown"><a href="#">Experiences</a>
             <ul class="dropdown">
               <li><a href="trekking.html">Trekking & Birdwatching</a></li>
               <li><a href="reef.html">Reef & Marine Life</a></li>
               <li><a href="village.html">Village Immersion</a></li>
             </ul>
           </li>
-          <li class="has-dropdown"><a href="plan-visit.html">Plan Your Visit</a>
+          <li class="has-dropdown"><a href="#">Plan Your Visit</a>
             <ul class="dropdown">
               <li><a href="how-to-get-here.html">How to Get Here</a></li>
               <li><a href="accommodation.html">Accommodation</a></li>
@@ -70,7 +75,10 @@
     </div>
   </header>
 
-  <div class="home-popup" id="home-popup" hidden>
+
+
+
+<div class="home-popup" id="home-popup" hidden>
     <div class="home-popup-dialog" role="dialog" aria-label="Tavolo is Waiting message">
       <button type="button" class="home-popup-close" aria-label="Close popup" data-popup-close>&times;</button>
       <div class="home-popup-media">
@@ -165,7 +173,7 @@
     <section class="container content-section contact-map">
       <div class="section-intro">
         <h2 class="section-title">Getting to Tavolo</h2>
-        <p class="section-subtitle">Find Tavolo within Papua New Guinea and follow the usual travel route from your home country to Port Moresby, East New Britain, and onward to Tavolo.</p>
+        <p class="section-subtitle">Find Tavolo within Papua New Guinea and follow the usual travel route from your home country to Port Moresby, then Kokopo (East New Britain), and onward to Tavolo.</p>
         <div class="travel-route-bar" aria-label="Travel routes to Tavolo">
           <div class="travel-route-countries" role="group" aria-label="Choose a departure country">
             <a class="travel-route-chip is-active" href="#travel-route-map" data-route-country="australia">Australia</a>
@@ -181,124 +189,37 @@
         <article class="map-panel">
           <h3>Tavolo in Papua New Guinea</h3>
           <div class="map-frame-wrap">
-            <iframe
+            <div
               id="travel-route-map"
               class="map-frame"
               title="Map showing Tavolo within Papua New Guinea"
-              src="https://maps.google.com/maps?q=-25.2744%2C133.7751&z=4&output=embed"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen></iframe>
+              role="region"
+              aria-label="Interactive map of travel route to Tavolo"></div>
           </div>
         </article>
         <article class="map-panel">
           <h3>Typical Travel Route</h3>
-          <p class="travel-route-status" id="travel-route-status">Australia -> Papua New Guinea -> Port Moresby -> East New Britain -> Tavolo</p>
+          <p class="travel-route-status" id="travel-route-status">Australia -> Port Moresby -> Kokopo -> Tavolo</p>
           <ul class="checklist">
             <li>Start from your international departure country and fly into Port Moresby, the National Capital City of Papua New Guinea.</li>
-            <li>Connect from Port Moresby to East New Britain or West New Britain provinces for the next stage of your journey.</li>
-            <li>Continue from East or West New Britain to Tavoloby the local transport arrangements for your visit.</li>
+            <li>Connect from Port Moresby to Kokopo (East New Britain) for the next stage of your journey.</li>
+            <li>Continue from Kokopo to Tavolo via local transport arrangements for your visit.</li>
           </ul>
           <div class="highlight-box">
-            <p><strong>Route at a glance:</strong> International departure -> Port Moresby -> East New Britain -> Tavolo.</p>
+            <p><strong>Route at a glance:</strong> International departure -> Port Moresby -> Kokopo -> Tavolo.</p>
           </div>
         </article>
       </div>
     </section>
 
     <section class="instagram-showcase container" aria-label="Instagram posts">
-      <div class="instagram-showcase-header">
-        <a class="instagram-showcase-icon" href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="Visit @tavolotourism on Instagram">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <rect x="3" y="3" width="18" height="18" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="2"/>
-            <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/>
-          </svg>
-        </a>
-      </div>
-      <div class="instagram-widget" aria-label="Instagram feed widget">
-        <!-- Elfsight Instagram Feed:
-             1) Create an Instagram Feed widget in Elfsight for @tavolotourism
-             2) Replace ELFSIGHT_APP_ID with your widget id (example format: 1234abcd-5678-90ef-1234-567890abcdef)
-        -->
-        <div class="elfsight-app-9a4c2a26-5408-423c-b8a0-cd96ee6a7e99" data-elfsight-app-lazy></div>
-        <div class="instagram-fallback" data-instagram-fallback>
-          <p class="instagram-fallback-note">
-            Loading our latest Instagram posts… If the live feed doesn’t appear, you can still browse our highlights below.
-          </p>
-          <div class="instagram-showcase-grid" aria-label="Instagram highlights">
-            <figure class="instagram-post">
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View our Instagram highlights">
-                <img src="assets/images/homepg-hero-bg03.png" alt="Tavolo highlight: village welcome" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post">
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View our Instagram highlights">
-                <img src="assets/images/trekking-birdwatching-home.jpeg" alt="Tavolo highlight: trekking and birdwatching" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post">
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View our Instagram highlights">
-                <img src="assets/images/reef&_marineadventures_hero.png" alt="Tavolo highlight: reef and marine life" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post">
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View our Instagram highlights">
-                <img src="assets/images/our_culture_homepg.jpg" alt="Tavolo highlight: culture and community" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/homepg-hero-bg01.png" alt="Tavolo highlight: vibrant reef waters" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/homepg-hero-bg02.png" alt="Tavolo highlight: rainforest trekking trail" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/cockatoo.png" alt="Tavolo highlight: rainforest wildlife" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/local_guides.png" alt="Tavolo highlight: local guides" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/lastfrontier_hero.png" alt="Tavolo highlight: the last frontier" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/loteculture_hero.png" alt="Tavolo highlight: Lote culture" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/accommodation_bedroom.png" alt="Tavolo highlight: accommodation" loading="lazy">
-              </a>
-            </figure>
-            <figure class="instagram-post instagram-post-extra" hidden>
-              <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="View more on Instagram">
-                <img src="assets/images/reef&_marineadventures_snorkling_experiances.png" alt="Tavolo highlight: snorkeling experiences" loading="lazy">
-              </a>
-            </figure>
-          </div>
-          <button class="instagram-showcase-more" type="button" data-instagram-load-more>Load More</button>
-        </div>
         <noscript>
           <p>
             JavaScript is required to load the Instagram feed.
-            <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer">View on Instagram</a>.
+            <a href="https://instagram.com/tavolonatureandtourism" target="_blank" rel="noopener noreferrer">View on Instagram</a>.
           </p>
         </noscript>
       </div>
-      <a class="btn primary instagram-showcase-button" href="https://instagram.com/tavolonatourism" target="_blank" rel="noopener noreferrer">Follow us</a>
-    </section>
 
     <section class="container content-section">
       <div class="faq-list">
@@ -322,7 +243,7 @@
     </section>
   </main>
 
-                        <footer class="site-footer">
+                          <footer class="site-footer">
   <div class="footer-inner">
     <section class="footer-panel footer-brand-section">
       <div class="footer-brand">
@@ -363,7 +284,7 @@
     <details class="footer-panel footer-menu" open>
       <summary>Partners</summary>
       <ul>
-        <li><a href="https://facethefuture.com/projects/tavolo">NGOs</a></li>
+        <li><a href="https://facethefuture.com/projects/tavolo">NGO's</a></li>
         <li><a href="https://actnowpng.org/blog/tavolo-community-granted-injunction-against-fca-logging">CEPA</a></li>
         <li><a href="https://forcertpng.org/partner-communities/tavolo-community-redd-project-in-papua-new-guinea-approved-by-verra/">FORCERT Limited</a></li>
         <li><a href="https://actnowpng.org/blog/tavolo-community-secures-cancellation-sabl-lease">Pomio District</a></li>
@@ -379,7 +300,7 @@
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="currentColor"/>
           </svg>
         </a>
-        <a href="https://instagram.com/tavolotourism" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram">
+        <a href="https://instagram.com/tavolonatureandtourism" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram">
           <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>
             <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M17.5 6.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
@@ -392,18 +313,10 @@
   <div class="footer-bottom">&copy; Tavolo Nature & Tourism</div>
 </footer>
 
-<script src="https://elfsightcdn.com/platform.js" async></script>
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""></script>
 <script src="js/script.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-

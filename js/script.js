@@ -1,9 +1,113 @@
 document.addEventListener('DOMContentLoaded', function () {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const formPopup = (() => {
+    const MODAL_ID = 'form-success-modal';
+    let closeTimer = null;
+
+    const ensureModal = () => {
+      let modal = document.getElementById(MODAL_ID);
+      if (modal) {
+        return modal;
+      }
+
+      modal = document.createElement('div');
+      modal.id = MODAL_ID;
+      modal.className = 'form-success-modal';
+      modal.setAttribute('hidden', '');
+      modal.innerHTML = `
+        <div class="form-success-backdrop" data-form-popup-backdrop></div>
+        <div class="form-success-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${MODAL_ID}-title" aria-describedby="${MODAL_ID}-desc">
+          <button type="button" class="form-success-close" aria-label="Close message" data-form-popup-close>&times;</button>
+          <h2 class="form-success-title" id="${MODAL_ID}-title"></h2>
+          <p class="form-success-desc" id="${MODAL_ID}-desc"></p>
+          <div class="form-success-actions">
+            <button type="button" class="btn primary" data-form-popup-ok>OK</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const close = () => {
+        modal.setAttribute('hidden', '');
+        modal.removeAttribute('data-form-popup-open');
+        if (closeTimer) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+      };
+
+      modal.addEventListener('click', (event) => {
+        if (event.target?.closest('[data-form-popup-close]') || event.target?.closest('[data-form-popup-ok]')) {
+          close();
+          return;
+        }
+        if (event.target?.closest('[data-form-popup-backdrop]')) {
+          close();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hasAttribute('hidden')) {
+          close();
+        }
+      });
+
+      modal._formPopupClose = close;
+      return modal;
+    };
+
+    const open = ({ title, message, autoCloseMs = 6000 } = {}) => {
+      const modal = ensureModal();
+      const titleEl = modal.querySelector('.form-success-title');
+      const descEl = modal.querySelector('.form-success-desc');
+      const closeButton = modal.querySelector('[data-form-popup-close]');
+
+      if (titleEl) {
+        titleEl.textContent = title || 'Message sent';
+      }
+      if (descEl) {
+        descEl.textContent = message || 'Thanks! We received your message and will reply soon.';
+      }
+
+      modal.removeAttribute('hidden');
+      modal.setAttribute('data-form-popup-open', '');
+
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+
+      if (autoCloseMs && Number.isFinite(autoCloseMs)) {
+        closeTimer = window.setTimeout(() => {
+          if (!modal.hasAttribute('hidden')) {
+            modal._formPopupClose?.();
+          }
+        }, autoCloseMs);
+      }
+
+      if (closeButton) {
+        if (prefersReducedMotion) {
+          closeButton.focus();
+        } else {
+          window.setTimeout(() => closeButton.focus(), 50);
+        }
+      }
+    };
+
+    const close = () => {
+      const modal = document.getElementById(MODAL_ID);
+      modal?._formPopupClose?.();
+    };
+
+    return { open, close };
+  })();
+
   const toggle = document.querySelector('.nav-toggle');
   const nav = document.querySelector('.main-nav');
   const dropdownItems = document.querySelectorAll('.has-dropdown');
   const isDesktop = () => window.innerWidth >= 768;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let dropdownIdCounter = 0;
 
   const closeAllDropdowns = () => {
@@ -288,54 +392,79 @@ document.addEventListener('DOMContentLoaded', function () {
   const routeStatus = document.querySelector('#travel-route-status');
 
   if (travelMap && routeChips.length) {
-    const frameWrap = travelMap.closest('.map-frame-wrap');
     const routeStops = {
       australia: {
         label: 'Australia',
-        origin: 'Australia',
-        countryView: { q: '-25.2744,133.7751', z: 4 }
+        origin: { label: 'Brisbane Airport (BNE)', latlng: [-27.3842, 153.1175] }
       },
       hong_kong: {
         label: 'Hong Kong',
-        origin: 'Hong Kong',
-        countryView: { q: '22.3193,114.1694', z: 7 }
+        origin: { label: 'Hong Kong Intl (HKG)', latlng: [22.3080, 113.9185] }
       },
       singapore: {
         label: 'Singapore',
-        origin: 'Singapore',
-        countryView: { q: '1.3521,103.8198', z: 8 }
+        origin: { label: 'Changi Airport (SIN)', latlng: [1.3644, 103.9915] }
       },
       new_zealand: {
         label: 'New Zealand',
-        origin: 'New Zealand',
-        countryView: { q: '-40.9006,174.8860', z: 5 }
+        origin: { label: 'Auckland Airport (AKL)', latlng: [-37.0082, 174.7850] }
       },
       china: {
         label: 'China',
-        origin: 'China',
-        countryView: { q: '35.8617,104.1954', z: 4 }
+        origin: { label: 'Beijing Capital (PEK)', latlng: [40.0799, 116.6031] }
       }
     };
 
-    let routeTimer;
+    const routeWaypoints = [
+      { label: 'Port Moresby Intl (POM)', latlng: [-9.4438, 147.2201] },
+      { label: 'Tokua Airport (near Kokopo)', latlng: [-4.3405, 152.3800] },
+      { label: 'Tavolo', latlng: [-6.00608, 150.89757] }
+    ];
 
-    const setMapSrc = (src) => {
-      if (frameWrap) {
-        frameWrap.classList.add('is-transitioning');
+    const isIFrame = travelMap.tagName && travelMap.tagName.toLowerCase() === 'iframe';
+    const hasLeaflet = typeof window.L !== 'undefined' && !isIFrame;
+
+    let leafletMap;
+    let leafletPolyline;
+    const leafletMarkers = new Map();
+
+    const ensureLeaflet = () => {
+      if (!hasLeaflet || leafletMap) {
+        return;
       }
-      window.setTimeout(() => {
-        travelMap.src = src;
-        if (frameWrap) {
-          window.setTimeout(() => frameWrap.classList.remove('is-transitioning'), 220);
-        }
-      }, 120);
+
+      travelMap.classList.add('leaflet-map');
+
+      leafletMap = window.L.map(travelMap, {
+        zoomControl: true,
+        scrollWheelZoom: false,
+        gestureHandling: false
+      });
+
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(leafletMap);
+
+      routeWaypoints.forEach((wp) => {
+        const marker = window.L.circleMarker(wp.latlng, {
+          radius: 7,
+          weight: 3,
+          color: 'rgba(31, 107, 74, 0.9)',
+          fillColor: 'rgba(255, 255, 255, 0.95)',
+          fillOpacity: 1
+        }).addTo(leafletMap);
+
+        leafletMarkers.set(wp.label, marker);
+      });
+
+      leafletPolyline = window.L.polyline([], {
+        color: 'rgba(255, 255, 255, 0.95)',
+        weight: 5,
+        opacity: 0.9,
+        dashArray: '10 10'
+      }).addTo(leafletMap);
     };
-
-    const getLocationMapSrc = (step) =>
-      `https://maps.google.com/maps?q=${encodeURIComponent(step.q)}&z=${step.z}&output=embed`;
-
-    const getRouteMapSrc = (originLabel) =>
-      `https://maps.google.com/maps?output=embed&saddr=${encodeURIComponent(originLabel)}&daddr=${encodeURIComponent('Papua New Guinea')}+to:${encodeURIComponent('Port Moresby Papua New Guinea')}+to:${encodeURIComponent('East New Britain Papua New Guinea')}+to:${encodeURIComponent('Tavolo Papua New Guinea')}`;
 
     const playRoute = (countryKey) => {
       const route = routeStops[countryKey];
@@ -348,17 +477,34 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (routeStatus) {
-        routeStatus.textContent = `${route.label} -> Papua New Guinea -> Port Moresby -> East New Britain -> Tavolo`;
+        routeStatus.textContent = `${route.label} -> Port Moresby -> Kokopo -> Tavolo`;
       }
 
-      if (routeTimer) {
-        window.clearTimeout(routeTimer);
-      }
+      if (hasLeaflet) {
+        ensureLeaflet();
+        const latlngs = [route.origin.latlng, ...routeWaypoints.map((wp) => wp.latlng)];
 
-      setMapSrc(getLocationMapSrc(route.countryView));
-      routeTimer = window.setTimeout(() => {
-        setMapSrc(getRouteMapSrc(route.origin));
-      }, 1600);
+        const originMarkerKey = 'origin';
+        if (!leafletMarkers.has(originMarkerKey)) {
+          const originMarker = window.L.circleMarker(route.origin.latlng, {
+            radius: 8,
+            weight: 3,
+            color: 'rgba(185, 121, 88, 0.95)',
+            fillColor: 'rgba(255, 255, 255, 0.98)',
+            fillOpacity: 1
+          }).addTo(leafletMap);
+
+          leafletMarkers.set(originMarkerKey, originMarker);
+        } else {
+          const originMarker = leafletMarkers.get(originMarkerKey);
+          originMarker.setLatLng(route.origin.latlng);
+        }
+
+        leafletPolyline.setLatLngs(latlngs);
+        const bounds = window.L.latLngBounds(latlngs).pad(0.22);
+        leafletMap.fitBounds(bounds, { animate: !prefersReducedMotion });
+        return;
+      }
     };
 
     routeChips.forEach((chip) => {
@@ -395,7 +541,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const instagramFallback = document.querySelector('[data-instagram-fallback]');
-  const instagramWidget = document.querySelector('.instagram-widget [class^="elfsight-app-"]');
+  const instagramLive = document.querySelector('[data-instagram-live]');
+  const instagramLiveGrid = document.querySelector('[data-instagram-live-grid]');
 
   if (instagramFallback) {
     const instagramLoadMoreButton = instagramFallback.querySelector('[data-instagram-load-more]');
@@ -415,17 +562,80 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  if (instagramWidget && instagramFallback) {
-    const hasConfiguredWidgetId = !instagramWidget.classList.contains('elfsight-app-ELFSIGHT_APP_ID');
-    const widgetHasRendered = () => instagramWidget.childElementCount > 0;
+  if (instagramLive && instagramLiveGrid && instagramFallback) {
+    const renderInstagramLivePosts = (posts) => {
+      instagramLiveGrid.innerHTML = '';
 
-    const syncInstagramFallback = () => {
-      instagramFallback.hidden = hasConfiguredWidgetId && widgetHasRendered();
+      posts.slice(0, 4).forEach((post) => {
+        const figure = document.createElement('figure');
+        figure.className = 'instagram-post';
+
+        const link = document.createElement('a');
+        link.href = post.permalink || 'https://www.instagram.com/tavolonatureandtourism/?__pwa=1';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', 'View this post on Instagram');
+
+        const image = document.createElement('img');
+        const imageUrl = post.thumbnail_url || post.media_url;
+        image.src = imageUrl;
+        image.alt = 'Latest Instagram post';
+        image.loading = 'lazy';
+
+        link.appendChild(image);
+        figure.appendChild(link);
+        instagramLiveGrid.appendChild(figure);
+      });
     };
 
-    syncInstagramFallback();
+    fetch('/api/instagram', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const posts = Array.isArray(data?.posts) ? data.posts : [];
+        if (posts.length >= 1) {
+          instagramLive.hidden = false;
+          instagramFallback.hidden = true;
+          renderInstagramLivePosts(posts);
+        }
+      })
+      .catch(() => {
+        // Keep highlights fallback visible.
+      });
+  }
 
-    window.setTimeout(syncInstagramFallback, 1200);
-    window.setTimeout(syncInstagramFallback, 3500);
+  const onSubmitWithPopup = (form, { title, message } = {}) => {
+    if (!form) {
+      return;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+        form.reportValidity?.();
+        return;
+      }
+
+      formPopup.open({ title, message });
+      form.reset();
+    });
+  };
+
+  const currentPageForForms = (document.body.dataset.page || '').trim();
+
+  if (currentPageForForms === 'book-now') {
+    const bookingForm = document.querySelector('#booking-form form');
+    onSubmitWithPopup(bookingForm, {
+      title: 'Booking request sent',
+      message: 'Thanks! We received your booking request and will email you with availability and next steps.'
+    });
+  }
+
+  if (currentPageForForms === 'contact') {
+    const contactForm = document.querySelector('.contact-form-panel');
+    onSubmitWithPopup(contactForm, {
+      title: 'Enquiry sent',
+      message: 'Thanks! We received your enquiry and will reply soon.'
+    });
   }
 });
