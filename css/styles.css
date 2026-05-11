@@ -52,6 +52,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
   font-family: var(--font-eco-sans);
   color: var(--ink-900);
@@ -1238,9 +1239,12 @@ main > * {
 
 .instagram-showcase {
   --instagram-icon-size: 72px;
-  padding-top: clamp(52px, 8vw, 88px);
-  padding-bottom: clamp(56px, 8vw, 96px);
+  padding-top: clamp(18px, 4vw, 40px);
+  padding-bottom: clamp(18px, 4vw, 40px);
   text-align: center;
+}
+.instagram-showcase .instagram-widget {
+  margin-top: 0;
 }
 .instagram-showcase-header {
   display: flex;
@@ -1426,7 +1430,7 @@ main > * {
   left: clamp(14px, 2vw, 24px);
   bottom: clamp(14px, 2vw, 24px);
   z-index: 2000;
-  width: min(100vw - 28px, 330px);
+  width: min(calc(100% - 28px), 330px);
 }
 .home-popup[hidden] {
   display: none;
